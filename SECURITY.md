@@ -6,7 +6,7 @@ Este proyecto es un **laboratorio educativo**. Todo lo que contiene (reglas de d
 
 ## Reglas del laboratorio
 
-- La red de ataque y la red objetivo están aisladas de Internet y de la red doméstica o del centro (ver [`docs/threat-model.md`](docs/threat-model.md)).
+- Los ataques circulan por una red interna sin acceso desde la red doméstica; la máquina atacante se desconecta de Internet antes de atacar (ver [`docs/threat-model.md`](docs/threat-model.md)).
 - La simulación de ataques usa solo herramientas legítimas y mantenidas por terceros: Metasploit, Hydra, Atomic Red Team y MITRE Caldera.
 - **No se desarrolla ni se publica malware propio.**
 - Las acciones de respuesta automática del SOAR (bloqueo de IP, aislamiento de host) están restringidas por configuración a los activos del laboratorio.

@@ -88,16 +88,16 @@ tener todos los componentes propiamente creados.
 
 _Nota personal: Podría probar el script con un proyecto de prueba antes de lanzar nuevos issues en la branch principal para detectar antes la condición del auto-add y desfasaje con la web (posiblemente deba revisar el script)_
 
-## Pendiente para el siguiente sprint
+## Cierre (2026-12-26)
 
-Resolver los issues de la fase 0:
-- Definir alcance, criterios de éxito y threat model.
-- ADR 0001: elección de hipervisor / entorno de despliegue.
-- Diagrama de red y plan de segmentación.
-- Spike: formato de alertas de Suricata (EVE JSON) y Wazuh.
-- Definition of Done del proyecto.
+Completados los seis issues: threat model con criterios de éxito (#9), ADR 0001 (#10), diagrama de
+red (#11), spike de formatos (#12) y Definition of Done con fechas en los milestones (#13).
+
+El sprint se alargó respecto a las dos semanas previstas: la documentación de diseño se cerró
+después de montar el laboratorio, cuando ya se conocían la topología y los formatos reales.
+La lección es cerrar cada documento junto al trabajo que lo origina.
 
 ## Métricas
 
-- Velocidad (SP completados): _N/A_
-- Issues cerrados / abiertos: _En progreso (1 cerrado | 5 abiertos)_
+- Velocidad (SP completados): 18
+- Issues cerrados / abiertos: 6 / 0

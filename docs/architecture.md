@@ -1,6 +1,6 @@
 # Arquitectura
 
-> Borrador. Las decisiones concretas se registran en [`adr/`](adr/).
+> Vista general del diseño. Las decisiones concretas se registran en [`adr/`](adr/).
 
 ```
         ┌───────────────┐   ataques simulados   ┌──────────────────────────┐
@@ -30,9 +30,13 @@
                                                            └───────────┘      └───────────┘
 ```
 
+## Decisiones tomadas
+
+- [ADR 0001](adr/0001-hipervisor.md): VirtualBox.
+- [ADR 0002](adr/0002-esquema-de-evento.md): ingesta desde `alerts.json` y esquema común de evento.
+- [ADR 0003](adr/0003-correlacion-fuerza-bruta.md): correlación de fuerza bruta SSH.
+
 ## Decisiones pendientes
 
-- Hipervisor / entorno de despliegue → ADR 0001.
-- Esquema común de evento y formato de ingesta → ADR 0002 (tras el spike de formatos de alerta).
-- Base de datos del SOAR y contrato con el dashboard → antes de la Fase 3.
-- Mecanismo de ejecución de respuestas (cómo se bloquea una IP o se aísla un host en cada plataforma).
+- Mecanismo de respuesta (cómo se bloquea una IP o se aísla un equipo).
+- Contrato entre la base de datos y el panel web.

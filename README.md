@@ -2,7 +2,7 @@
 
 Laboratorio Purple Team con un motor SOAR de desarrollo propio. Proyecto intermodular de 2º ASIR.
 
-> **Estado:** Sprint 0 (fundamentos). Tablero en la pestaña **Projects** del repositorio; planificación en [`docs/sprints/`](docs/sprints/).
+> **Estado:** fases 0 y 1 cerradas (Windows y AD aplazados). Ingesta y correlación funcionando; siguiente, respuesta automática. Tablero en la pestaña **Projects** del repositorio; planificación en [`docs/sprints/`](docs/sprints/).
 
 ## Objetivo
 

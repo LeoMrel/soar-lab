@@ -22,12 +22,35 @@
 
 ## Objetivo del sprint
 
+Conseguir un laboratorio mínimo en el que un ataque real genere alertas de red y de equipo
+utilizables por el SOAR.
+
 ## Registro durante el sprint
+
+- #15 (controlador de dominio) y #16 (estación Windows) se posponen. La evaluación de Windows 11 dura
+  90 días y conviene instalarla en febrero.
 
 ## Qué se hizo
 
-## Problemas encontrados _(Si hubo)_
+- Tres VMs en VirtualBox con red interna y snapshots `limpio` y `deteccion-ok`.
+- Wazuh 4.14 con agente en la víctima; Suricata con regla propia (sid 1000001) integrada en Wazuh.
+- Ataque de fuerza bruta con Hydra detectado hasta la regla 40112.
+- Adelanto de la fase 2: ingesta en PostgreSQL y correlación, con tests (ADR 0002 y 0003).
+
+## Problemas encontrados
+
+- Los nombres de las VMs no coincidían con los del primer script de configuración.
+- Wazuh da nivel 3 a una alerta que Suricata marca como la más grave: se definió una severidad común.
+- Falso positivo: el acceso SSH del propio administrador se clasificó como crítico. Se corrigió con
+  una lista de IP permitidas antes de automatizar la respuesta.
 
 ## Retrospectiva
 
+Funcionó probar cada pieza con un ataque real: así aparecieron la diferencia de severidades y el falso
+positivo. Se simplificó el diseño (Suricata en la víctima y sin segmento de ataque separado) para tener
+antes el flujo completo. A mejorar: versionar la configuración en el momento de crearla, no al cierre.
+
 ## Métricas
+
+- Velocidad (SP completados): 15 de 23
+- Aplazados: #15 y #16 (8 SP)
