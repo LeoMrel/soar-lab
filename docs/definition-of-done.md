@@ -1,5 +1,7 @@
 # Definition of Done
 
+_Aprobada el 2026-12-26 (#13)._
+
 Un issue se considera terminado cuando se cumple todo lo siguiente:
 
 ## Siempre
