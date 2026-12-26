@@ -12,6 +12,7 @@ from pathlib import Path
 import psycopg
 from psycopg.types.json import Jsonb
 
+from soar_engine.correlate import correlate
 from soar_engine.events import Event, normalize
 
 log = logging.getLogger("soar.ingest")
@@ -93,6 +94,8 @@ def main() -> None:
             read = ingest_once(conn, args.file)
             if read:
                 log.info("%d líneas procesadas", read)
+                for i in correlate(conn):
+                    log.debug("incidente %s desde %s", i.kind, i.src_ip)
             elif not args.follow:
                 break
             else:

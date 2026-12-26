@@ -22,3 +22,21 @@ CREATE TABLE IF NOT EXISTS ingest_state (
     inode    bigint NOT NULL,
     position bigint NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS incidents (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    kind           text NOT NULL,
+    src_ip         inet NOT NULL,
+    host           text NOT NULL,
+    severity       smallint NOT NULL CHECK (severity BETWEEN 1 AND 4),
+    mitre          text[] NOT NULL,
+    started_at     timestamptz NOT NULL,
+    ended_at       timestamptz NOT NULL,
+    failures       integer NOT NULL,
+    network_alerts integer NOT NULL,
+    compromised    boolean NOT NULL,
+    usernames      text[] NOT NULL,
+    event_ids      text[] NOT NULL,
+    status         text NOT NULL DEFAULT 'nuevo',
+    UNIQUE (kind, src_ip, host, started_at)
+);
