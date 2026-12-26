@@ -40,3 +40,16 @@ CREATE TABLE IF NOT EXISTS incidents (
     status         text NOT NULL DEFAULT 'nuevo',
     UNIQUE (kind, src_ip, host, started_at)
 );
+
+CREATE TABLE IF NOT EXISTS actions (
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    incident_id bigint NOT NULL REFERENCES incidents (id),
+    action      text NOT NULL,
+    src_ip      inet NOT NULL,
+    host        text NOT NULL,
+    dry_run     boolean NOT NULL,
+    ok          boolean NOT NULL,
+    detail      text NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    expires_at  timestamptz NOT NULL
+);
