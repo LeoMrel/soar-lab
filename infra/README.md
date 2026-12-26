@@ -11,7 +11,14 @@ Laboratorio en VirtualBox ([ADR 0001](../docs/adr/0001-hipervisor.md)). Topolog�
 .\infra\montar-laboratorio.ps1
 ```
 
-Ubuntu en `soar-wazuh` y `soar-victima` (usuario `leo`), Kali en `soar-kali`, con las IP del diagrama.
+Antes de ejecutarlo, dejar en Descargas la ISO de Ubuntu Server 24.04 y el `.7z` de Kali para
+VirtualBox. El script comprueba que no existan ya las VMs, pide la contraseña de `leo`, crea la red
+host-only, instala las dos Ubuntu de forma desatendida (escribir `yes` en *Continue with
+autoinstall?*) e importa la Kali. También quita de la lista de VirtualBox otras VMs Kali (sin borrar
+sus ficheros).
+
+Las Ubuntu quedan con sus IP configuradas. En la Kali hay que asignar a mano `10.10.10.30/24` a la
+interfaz de la red interna.
 
 ### 2. Wazuh (en `soar-wazuh`)
 
