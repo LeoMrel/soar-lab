@@ -17,6 +17,12 @@ una alerta de red propia o un acceso correcto tras los fallos.
 
 Se cuentan alertas, no intentos: un intento puede generar varias.
 
+## IP permitidas
+
+Los incidentes cuyo origen está en `SOAR_ALLOWLIST` (por defecto, el PC anfitrión y el servidor
+Wazuh) se guardan con estado `permitido`. Siguen visibles, pero la respuesta automática no actuará
+sobre ellos.
+
 ## Limitaciones
 
 - Se recalcula con todos los eventos guardados; con más volumen habrá que acotar la ventana.

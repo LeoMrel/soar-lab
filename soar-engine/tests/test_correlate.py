@@ -32,3 +32,10 @@ def test_long_silence_splits_incidents() -> None:
     first = signals()
     later = [replace(s, event_id=f"b{s.event_id}", ts=s.ts + timedelta(hours=1)) for s in first]
     assert len(correlate_signals(first + later)) == 2
+
+
+def test_allowlisted_ip_is_recorded_but_marked() -> None:
+    [incident] = correlate_signals(signals(), ["10.10.10.0/24"])
+    assert incident.status == "permitido"
+    [incident] = correlate_signals(signals(), ["192.168.56.1"])
+    assert incident.status == "nuevo"

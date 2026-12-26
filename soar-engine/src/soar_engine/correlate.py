@@ -3,8 +3,10 @@
 import logging
 import os
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
+from ipaddress import ip_address, ip_network
 
 import psycopg
 from psycopg.rows import dict_row
@@ -17,6 +19,8 @@ FAILURE_GROUPS = {"authentication_failed", "authentication_failures"}
 SUCCESS_GROUP = "authentication_success"
 SUCCESS_AFTER_FAILURES_RULE = "40112"
 NETWORK_BRUTEFORCE_SIDS = {"1000001"}  # reglas propias de Suricata
+# IP de administración: sus incidentes se registran, pero no admiten respuesta
+DEFAULT_ALLOWLIST = "192.168.56.1,10.10.10.10"
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,21 @@ class Incident:
     compromised: bool
     usernames: list[str]
     event_ids: list[str]
+    status: str = "nuevo"
+
+
+def is_allowed(ip: str, allowlist: Iterable[str]) -> bool:
+    """Admite direcciones sueltas y redes en formato CIDR."""
+    address = ip_address(ip)
+    return any(address in ip_network(entry) for entry in allowlist)
+
+
+def load_allowlist() -> list[str]:
+    value = os.environ.get("SOAR_ALLOWLIST", DEFAULT_ALLOWLIST)
+    entries = [entry.strip() for entry in value.split(",") if entry.strip()]
+    for entry in entries:
+        ip_network(entry)  # una entrada mal escrita detiene el programa
+    return entries
 
 
 def _sessions(signals: list[Signal]) -> list[list[Signal]]:
@@ -66,7 +85,7 @@ def _sessions(signals: list[Signal]) -> list[list[Signal]]:
     return sessions
 
 
-def _evaluate(session: list[Signal]) -> Incident | None:
+def _evaluate(session: list[Signal], allowlist: list[str]) -> Incident | None:
     evidence: list[Signal] = []
     failures = network_alerts = 0
     compromised = False
@@ -106,11 +125,13 @@ def _evaluate(session: list[Signal]) -> Incident | None:
         compromised=compromised,
         usernames=sorted({s.username for s in evidence if s.username}),
         event_ids=[s.event_id for s in evidence],
+        status="permitido" if is_allowed(session[0].src_ip, allowlist) else "nuevo",
     )
 
 
-def correlate_signals(signals: list[Signal]) -> list[Incident]:
-    return [incident for s in _sessions(signals) if (incident := _evaluate(s))]
+def correlate_signals(signals: list[Signal], allowlist: Iterable[str] = ()) -> list[Incident]:
+    allowed = list(allowlist)
+    return [incident for s in _sessions(signals) if (incident := _evaluate(s, allowed))]
 
 
 _SELECT = """
@@ -120,15 +141,20 @@ FROM events WHERE src_ip IS NOT NULL
 
 _UPSERT = """
 INSERT INTO incidents (kind, src_ip, host, severity, mitre, started_at, ended_at,
-                       failures, network_alerts, compromised, usernames, event_ids)
+                       failures, network_alerts, compromised, usernames, event_ids, status)
 VALUES (%(kind)s, %(src_ip)s, %(host)s, %(severity)s, %(mitre)s, %(started_at)s,
         %(ended_at)s, %(failures)s, %(network_alerts)s, %(compromised)s,
-        %(usernames)s, %(event_ids)s)
+        %(usernames)s, %(event_ids)s, %(status)s)
 ON CONFLICT (kind, src_ip, host, started_at) DO UPDATE SET
     severity = excluded.severity, mitre = excluded.mitre, ended_at = excluded.ended_at,
     failures = excluded.failures, network_alerts = excluded.network_alerts,
     compromised = excluded.compromised, usernames = excluded.usernames,
-    event_ids = excluded.event_ids
+    event_ids = excluded.event_ids,
+    status = CASE
+        WHEN excluded.status = 'permitido' THEN 'permitido'
+        WHEN incidents.status = 'permitido' THEN 'nuevo'
+        ELSE incidents.status
+    END
 """
 
 
@@ -136,7 +162,7 @@ def correlate(conn: psycopg.Connection) -> list[Incident]:
     """Recalcula los incidentes a partir de los eventos guardados."""
     with conn.cursor(row_factory=dict_row) as cursor:
         signals = [Signal(**row) for row in cursor.execute(_SELECT)]
-    incidents = correlate_signals(signals)
+    incidents = correlate_signals(signals, load_allowlist())
     for incident in incidents:
         conn.execute(_UPSERT, asdict(incident))
     conn.commit()
@@ -148,7 +174,7 @@ def main() -> None:
     with psycopg.connect(os.environ["SOAR_DB_URL"]) as conn:
         for i in correlate(conn):
             log.info(
-                "%s desde %s contra %s: severidad %d, %d fallos, %d alertas de red%s",
+                "%s desde %s contra %s: severidad %d, %d fallos, %d alertas de red%s [%s]",
                 i.kind,
                 i.src_ip,
                 i.host,
@@ -156,6 +182,7 @@ def main() -> None:
                 i.failures,
                 i.network_alerts,
                 ", ACCESO CONSEGUIDO" if i.compromised else "",
+                i.status,
             )
 
 
